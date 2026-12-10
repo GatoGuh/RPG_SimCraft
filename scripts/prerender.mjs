@@ -3,12 +3,11 @@
 //     hidrata (main.jsx). Así título, panel y foto del medallón se pintan sin esperar al JS.
 //  2. Precarga la foto del medallón que corresponde a cada pantalla.
 //  3. Pone el CSS dentro del HTML: una petición menos que bloquea el primer pintado.
-//  4. Comprime con gzip las fuentes, las imágenes WebP y los iconos y robots.txt (vercel.json
-//     los sirve con
-//     Content-Encoding: gzip). Las fuentes y WebP ya van comprimidos por formato, y Vercel no
-//     comprime los archivos de menos de 1 KB, pero las herramientas que puntúan la web
-//     (Pingdom) penalizan cualquier archivo servido sin gzip.
-//     Por eso `vite preview` ya no las muestra: no sabe que están comprimidas.
+//  4. Comprime con gzip todo lo que se sirve (HTML, JS, CSS, fuentes, imágenes, iconos y
+//     robots.txt); vercel.json lo sirve con Content-Encoding: gzip. Vercel ya comprime por su
+//     cuenta, pero con brotli, que Pingdom (Chrome 61) no reconoce, y no toca los archivos de
+//     menos de 1 KB ni las fuentes y WebP. Pingdom penaliza cualquier archivo sin gzip.
+//     Por eso `vite preview` ya no sirve la web: no sabe que los archivos están comprimidos.
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -43,7 +42,7 @@ replaceOnce(css[0], `<style>${styles}</style>`, 'la hoja de estilos')
 writeFileSync(file, html)
 rmSync(path('dist-ssr'), { recursive: true, force: true })
 
-// 4. Fuentes e imágenes WebP en gzip.
+// 4. Todo en gzip.
 const gzipFiles = (dir, test) => {
   for (const name of readdirSync(path(dir)).filter(test)) {
     const f = path(`${dir}/${name}`)
@@ -51,6 +50,6 @@ const gzipFiles = (dir, test) => {
   }
 }
 gzipFiles('dist/fonts', (name) => name.endsWith('.woff2'))
-gzipFiles('dist/assets', (name) => name.endsWith('.webp'))
-gzipFiles('dist', (name) => ['favicon.ico', 'favicon.svg', 'robots.txt'].includes(name))
-console.log('Home prerenderizada; CSS en el HTML; fuentes, imágenes e iconos en gzip')
+gzipFiles('dist/assets', () => true)
+gzipFiles('dist', (name) => name.includes('.'))
+console.log('Home prerenderizada; CSS en el HTML; todo en gzip')
