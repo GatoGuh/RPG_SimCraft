@@ -81,6 +81,12 @@
   box-sizing: border-box;
 }
 
+/* Sin el destello azul que pone el móvil al tocar un enlace, botón o el medallón: cada
+   elemento ya tiene su propio efecto al pulsar (y el foco del teclado se sigue viendo). */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   background: var(--bg);

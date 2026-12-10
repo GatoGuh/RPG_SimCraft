@@ -1,8 +1,8 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import DonationPanel from '../components/DonationPanel.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
 import ForgeSign from '../components/ForgeSign.jsx'
-import Medallion from '../components/Medallion.jsx'
+import MedallionPoster from '../components/MedallionPoster.jsx'
 import { R_OUT, medallionScale } from '../components/medallion3d/shape.js'
 import { FORGE, LAVA_TO_MEDALLION } from '../forgeBackground.js'
 import { hasHardwareWebGL } from '../gpuCheck.js'
@@ -31,16 +31,20 @@ function useForgeUnderMedallion(stageRef) {
       large ||= drawnPx * dpr > 1800 * 1.25
       root.style.setProperty('--forge-img', `url(${large ? floorLarge : floorSmall})`)
     }
+    // El fondo es de la página entera (.layout) y se desplaza con ella: todo se mide respecto
+    // a esa caja, no a la ventana.
+    const page = stageRef.current.closest('.layout')
     const place = () => {
       const r = stageRef.current.getBoundingClientRect()
-      const cx = r.left + r.width / 2
-      const cy = r.top + r.height / 2
-      const vw = window.innerWidth
-      const vh = window.innerHeight
+      const box = page.getBoundingClientRect()
+      const cx = r.left - box.left + r.width / 2
+      const cy = r.top - box.top + r.height / 2
+      const vw = box.width
+      const vh = box.height
       // Misma escala que usará el medallón 3D: se calcula aquí para no esperar a que cargue.
       const unit = medallionScale(r.width, r.height)
       // Escala: la lava mide LAVA_TO_MEDALLION veces el medallón. Si con eso la imagen no llegara
-      // a algún borde de la ventana estando centrada en el medallón, se agranda lo justo; así el
+      // a algún borde de la página estando centrada en el medallón, se agranda lo justo; así el
       // crisol nunca se separa del medallón (antes se recolocaba la imagen y en móvil se movía).
       const k = Math.max(
         (R_OUT * unit * LAVA_TO_MEDALLION) / FORGE.R_LAVA,
@@ -62,6 +66,7 @@ function useForgeUnderMedallion(stageRef) {
     place()
     const ro = new ResizeObserver(place)
     ro.observe(stageRef.current)
+    ro.observe(page)
     window.addEventListener('resize', place)
     return () => {
       ro.disconnect()
@@ -88,16 +93,30 @@ export default function Home({ donationOpen, setDonationOpen, donateRequest }) {
     }
   }, [])
 
+  // Abierto o cerrado: lo comparten la foto del medallón y el 3D.
+  const [open, setOpen] = useState(false)
+  // 'loading' → 'ready' (el 3D ya se ve: la foto se desvanece) → 'gone' (foto quitada).
+  const [poster, setPoster] = useState('loading')
+  const on3DReady = useCallback(() => setPoster((p) => (p === 'loading' ? 'ready' : p)), [])
+  useEffect(() => {
+    if (poster !== 'ready') return
+    const t = setTimeout(() => setPoster('gone'), 600)
+    return () => clearTimeout(t)
+  }, [poster])
+
   useForgeUnderMedallion(stageRef)
 
   return (
     <main className="home">
       {use3D && (
         <ErrorBoundary
-          onError={() => setUse3D(false)}
+          onError={() => {
+            setUse3D(false)
+            setPoster('loading') // vuelve la foto
+          }}
         >
           <Suspense fallback={null}>
-            <Medallion3D stageRef={stageRef} onNavigate={stayHere} />
+            <Medallion3D stageRef={stageRef} onNavigate={stayHere} open={open} setOpen={setOpen} onReady={on3DReady} />
           </Suspense>
         </ErrorBoundary>
       )}
@@ -117,11 +136,20 @@ export default function Home({ donationOpen, setDonationOpen, donateRequest }) {
         </p>
       </header>
 
-      {/* Hueco que ocupa el alto sobrante: el medallón 3D se coloca encima.
-          Sin WebGL, o si el 3D falla, se muestra el medallón 2D del mockup. */}
-      <div ref={stageRef} className="home__stage">
-        {use3D === false && <Medallion />}
-      </div>
+      {/* Hueco que ocupa el alto sobrante: el medallón (3D o foto) se coloca encima */}
+      <div ref={stageRef} className="home__stage" />
+
+      {/* Foto del medallón: mientras carga el 3D, o en su lugar si no hay GPU. Va después del
+          hueco para que este ya exista cuando la foto lo mida. */}
+      {poster !== 'gone' && (
+        <MedallionPoster
+          stageRef={stageRef}
+          open={open}
+          setOpen={setOpen}
+          leaving={poster === 'ready'}
+          keepOpenImage={use3D === false}
+        />
+      )}
     </main>
   )
 }

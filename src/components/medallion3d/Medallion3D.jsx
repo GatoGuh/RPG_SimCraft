@@ -21,6 +21,7 @@ import {
 import { loadMedallionTextures, makeHaloTexture, makeHammeredNormal } from './textures.js'
 import { Embers } from './effects.jsx'
 import Tools, { FLOOR_Z } from './Tools.jsx'
+import useStageLayout from '../useStageLayout.js'
 import './Medallion3D.css'
 
 const OPEN_GAP = 0.34 // cuánto se separa cada pieza al abrir
@@ -28,6 +29,10 @@ const CLOSED_GAP = 0 // cerrado, las piezas encajan sin rendija: no se ve la lav
 const LINK_STEP = 0.31 // distancia entre eslabones
 const LABEL_RADIUS = 1.56 // distancia del centro a la que van los textos de cada pieza
 const FRONT = PLATE_DEPTH / 2 // cara delantera de la placa
+// Las luces puntuales se apagan con la distancia en unidades del mundo, pero el tamaño del
+// medallón en el mundo cambia con el alto de la ventana. Se compensa para que se vea igual en
+// cualquier pantalla (y como su foto): esta es la escala de referencia (PC de 1280×800).
+const LIGHT_REF_SCALE = 1.17
 
 // Las texturas de la cara se empiezan a generar (en un worker) en cuanto llega este módulo,
 // mientras React monta el resto.
@@ -48,12 +53,12 @@ const damp = (current, target, lambda, dt) =>
  * Los textos y el botón central son HTML normal (enlaces accesibles) que se recolocan
  * en cada fotograma sobre la posición proyectada de su pieza.
  */
-export default function Medallion3D({ stageRef, onNavigate, onUnit }) {
+// `open` lo lleva la home: lo comparte con la imagen del medallón (MedallionPoster), que se ve
+// mientras carga el 3D. `onReady` avisa cuando la escena ya se ha pintado.
+export default function Medallion3D({ stageRef, onNavigate, onUnit, open, setOpen, onReady }) {
   const wrapRef = useRef(null)
   const overlay = useRef({}) // elementos HTML que siguen a las piezas, por clave
-  const [layout, setLayout] = useState(null)
   const [unit, setUnit] = useState(0) // píxeles por unidad de mundo
-  const [open, setOpen] = useState(false)
   const [hovered, setHovered] = useState(null) // ruta de la pieza o 'center'
   const [face, setFace] = useState(null) // texturas de la cara, cuando el worker termina
   // El tamaño del medallón se comparte con la página (para colocar el crisol del fondo).
@@ -66,24 +71,7 @@ export default function Medallion3D({ stageRef, onNavigate, onUnit }) {
   )
 
   // Posición y tamaño del hueco del medallón respecto al lienzo.
-  useLayoutEffect(() => {
-    const measure = () => {
-      const wrap = wrapRef.current?.getBoundingClientRect()
-      const stage = stageRef.current?.getBoundingClientRect()
-      if (!wrap || !stage) return
-      setLayout({
-        cx: stage.left - wrap.left + stage.width / 2,
-        cy: stage.top - wrap.top + stage.height / 2,
-        w: stage.width,
-        h: stage.height,
-      })
-    }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(wrapRef.current)
-    ro.observe(stageRef.current)
-    return () => ro.disconnect()
-  }, [stageRef])
+  const layout = useStageLayout(wrapRef, stageRef)
 
   useEffect(() => {
     let alive = true
@@ -99,7 +87,7 @@ export default function Medallion3D({ stageRef, onNavigate, onUnit }) {
     const onKey = (e) => e.key === 'Escape' && setOpen(false)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [open])
+  }, [open, setOpen])
 
   // El cursor de mano lo ponen las piezas 3D; se limpia al salir de la home.
   useEffect(() => {
@@ -129,6 +117,7 @@ export default function Medallion3D({ stageRef, onNavigate, onUnit }) {
             setHovered={setHovered}
             onNavigate={onNavigate}
             onUnit={handleUnit}
+            onReady={onReady}
             overlay={overlay}
           />
         )}
@@ -288,10 +277,12 @@ function placeOverlay(el, object, camera, size) {
   el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
 }
 
-function Scene({ face, layout, open, setOpen, hovered, setHovered, onNavigate, onUnit, overlay }) {
+function Scene({ face, layout, open, setOpen, hovered, setHovered, onNavigate, onUnit, onReady, overlay }) {
   const { size, viewport } = useThree()
   const [mats] = useState(() => getMaterials(face))
-  const progress = useRef(0) // 0 cerrado → 1 abierto
+  // 0 cerrado → 1 abierto. Si se abrió la imagen antes de que cargara el 3D, empieza abierto.
+  const progress = useRef(open ? 1 : 0)
+  const frames = useRef(0)
   const flicker = useRef(1) // parpadeo del fuego, compartido con las piezas
   const tilt = useRef()
   const key = useRef()
@@ -305,6 +296,7 @@ function Scene({ face, layout, open, setOpen, hovered, setHovered, onNavigate, o
   const factor = viewport.width / size.width
   const pxPerUnit = medallionScale(layout.w, layout.h)
   const scale = pxPerUnit * factor
+  const lk = scale / LIGHT_REF_SCALE // ver LIGHT_REF_SCALE
   const position = [(layout.cx - size.width / 2) * factor, -(layout.cy - size.height / 2) * factor, 0]
 
   useEffect(() => onUnit(pxPerUnit), [pxPerUnit, onUnit])
@@ -317,6 +309,8 @@ function Scene({ face, layout, open, setOpen, hovered, setHovered, onNavigate, o
   }, [])
 
   useFrame((state, dt) => {
+    // El primer fotograma compila los shaders; tras el segundo la escena ya se ve.
+    if (frames.current < 2 && ++frames.current === 2) onReady?.()
     const p = (progress.current = damp(progress.current, open ? 1 : 0, 4, dt))
     const t = state.clock.elapsedTime
 
@@ -329,16 +323,16 @@ function Scene({ face, layout, open, setOpen, hovered, setHovered, onNavigate, o
     const f = (flicker.current = reducedMotion
       ? 1
       : 1 + Math.sin(t * 7.3) * 0.05 + Math.sin(t * 3.1 + 1) * 0.05 + Math.sin(t * 13.7) * 0.025)
-    fireLight.current.intensity = (2 + p * 24) * f
-    underLight.current.intensity = (3 + p * 5) * f
-    lavaLight.current.intensity = 22 * f
+    fireLight.current.intensity = (2 + p * 24) * f * lk ** 2
+    underLight.current.intensity = (3 + p * 5) * f * lk ** 1.6
+    lavaLight.current.intensity = 22 * f * lk ** 1.4
     halo.current.material.opacity = (0.06 + p * 0.12) * f
   })
 
   return (
     <group position={position} scale={scale}>
       {/* Luz de la lava del crisol, en el suelo: ilumina las herramientas desde abajo */}
-      <pointLight ref={lavaLight} position={[0, 0, FLOOR_Z + 0.3]} color="#ff6a1a" distance={9} decay={1.4} />
+      <pointLight ref={lavaLight} position={[0, 0, FLOOR_Z + 0.3]} color="#ff6a1a" distance={9 * lk} decay={1.4} />
       <Tools ironNormal={mats.iron.normalMap} />
 
       <group ref={tilt}>
@@ -365,8 +359,8 @@ function Scene({ face, layout, open, setOpen, hovered, setHovered, onNavigate, o
         {/* Contraluz fría para perfilar los bordes metálicos */}
         <directionalLight position={[5, 2, -3]} intensity={0.9} color="#9fb4ff" />
         {/* Brasas: luz cálida desde abajo y desde dentro de las grietas */}
-        <pointLight ref={underLight} position={[0, -3.2, 2.6]} color="#ff6a1a" distance={10} decay={1.6} />
-        <pointLight ref={fireLight} position={[0, 0, 0]} color="#ff5a10" distance={5} decay={2} />
+        <pointLight ref={underLight} position={[0, -3.2, 2.6]} color="#ff6a1a" distance={10 * lk} decay={1.6} />
+        <pointLight ref={fireLight} position={[0, 0, 0]} color="#ff5a10" distance={5 * lk} decay={2} />
 
         <mesh ref={halo} position={[0, 0, -1]} material={mats.halo}>
           <planeGeometry args={[11, 11]} />

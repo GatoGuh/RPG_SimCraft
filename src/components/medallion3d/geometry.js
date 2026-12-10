@@ -3,13 +3,6 @@ import { PLATE_DEPTH, RIM_DEPTH, R_COLLAR, R_IN, R_OUT, R_RIM, crackAt } from '.
 
 export * from './shape.js'
 
-// Las tres piezas: ángulos (grados, antihorario desde la derecha) y destino.
-export const SECTIONS = [
-  { to: '/juegos', title: 'Seleccionar juego', subtitle: 'Simular y buscar recetas', from: 30, until: 150, mid: 90 },
-  { to: '/editor', title: 'Editor de simuladores', subtitle: 'Implementa un juego', from: 150, until: 270, mid: 210 },
-  { to: '/peticion', title: 'Petición de adición', subtitle: 'Pide un juego nuevo', from: -90, until: 30, mid: -30 },
-]
-
 const len = ([x, y]) => Math.hypot(x, y)
 
 // Tramo de la grieta entre dos radios, con los extremos interpolados.

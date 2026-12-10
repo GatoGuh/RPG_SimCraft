@@ -263,14 +263,15 @@
   }
 }
 
+/* Móvil y tablet: el panel va arriba, a lo ancho. La home le guarda solo el alto del panel
+   cerrado (Home.css); al desplegarse se dibuja encima del medallón sin moverlo. */
 @media (max-width: 960px) {
   .donation {
-    /* relative (no static) para seguir por encima del lienzo 3D */
-    position: relative;
-    top: auto;
-    right: auto;
-    width: 100%;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    width: auto;
     max-width: 520px;
-    margin: 12px auto;
+    margin-inline: auto;
   }
 }

@@ -46,8 +46,10 @@
   container-type: size;
 }
 
-.home__stage .medallion {
-  /* El más pequeño entre su tamaño de diseño, el ancho y el alto disponibles */
-  width: min(520px, 100cqw, 100cqh * 520 / 660);
+/* Hueco para el panel de donaciones cerrado (74 px de alto, a 12 px del borde): ver
+   DonationPanel.css */
+@media (max-width: 960px) {
+  .home {
+    padding-top: calc(74px + 24px);
+  }
 }
-

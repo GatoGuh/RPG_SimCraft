@@ -1,0 +1,49 @@
+/* Foto del medallón: mismas medidas y textos que el 3D (Medallion3D.css), encima del lienzo */
+.poster {
+  overflow: hidden;
+  transition: opacity 0.45s ease;
+}
+
+.poster__img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Cerrado ↔ abierto: la foto abierta aparece encima */
+.poster__img--open {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.poster.is-open .poster__img--open {
+  opacity: 1;
+}
+
+/* Los textos salen como en el 3D: de desenfocados y al rojo a su color */
+.poster .m3d-label {
+  visibility: visible;
+  transition:
+    opacity 0.6s ease 0.15s,
+    filter 0.6s ease 0.15s;
+}
+.poster.is-open .m3d-label {
+  --reveal: 1;
+  --heat: 0;
+}
+.poster .m3d-label:hover .m3d-label__title {
+  color: #ffd2a0;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 12px rgba(255, 110, 30, 0.9);
+}
+
+/* Cuando el 3D ya se ve, la foto se desvanece encima de él; sus textos se van al instante
+   (los del 3D ocupan el mismo sitio) */
+.poster.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.poster.is-leaving .m3d__overlay {
+  display: none;
+}
