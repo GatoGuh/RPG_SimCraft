@@ -9,6 +9,10 @@
     <!-- Las fuentes del título y del texto se piden ya, antes de que cargue el JS -->
     <link rel="preload" href="/fonts/new-rocker-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- La frase de la home va en cursiva: en pantallas anchas, con la letra de reserva ocupa
+         dos líneas y con Alegreya una, y el medallón se movía al llegar la fuente. En móvil
+         ocupa dos con ambas: no se precarga, para no restar ancho de banda a la foto. -->
+    <link rel="preload" href="/fonts/alegreya-sans-400-italic.woff2" as="font" type="font/woff2" crossorigin media="(min-width: 601px)" />
     <title>RPG SimCraft</title>
   </head>
   <body>
