@@ -2,27 +2,30 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MEDALLION_SCALE_CSS, SECTIONS } from './medallion3d/shape.js'
 import meta from '../assets/medallion-poster.json'
-import closedS from '../assets/medallion-closed-s.webp'
-import closedL from '../assets/medallion-closed-l.webp'
-import openS from '../assets/medallion-open-s.webp'
-import openL from '../assets/medallion-open-l.webp'
+import { CLOSED, MEDIA, OPEN, PHONE_MEDIA } from './posterImages.js'
 import './medallion3d/Medallion3D.css'
 import './MedallionPoster.css'
 
-// Pantallas que reciben la foto grande. Igual que en el <link rel="preload"> de index.html.
-const LARGE_MEDIA = '(max-width: 960px) and (min-resolution: 2.5dppx), (min-width: 961px) and (min-resolution: 1.5dppx)'
-
 // Posición respecto al centro del hueco, en unidades del medallón (y hacia arriba).
 const at = (x, y) => ({ left: `calc(50% + ${x} * var(--u))`, top: `calc(50% - ${y} * var(--u))` })
-const { x0, x1, y0, y1 } = meta.box
-const FRAME = { ...at(x0, y1), width: `calc(${x1 - x0} * var(--u))`, height: `calc(${y1 - y0} * var(--u))` }
+// Encuadre de la foto: el completo, o el recortado en móvil (variables de CSS según la pantalla).
+const boxVars = ({ x0, x1, y0, y1 }) => `--x0:${x0};--x1:${x1};--y0:${y0};--y1:${y1}`
+const BOX_CSS = `.poster{${boxVars(meta.box)}}@media ${PHONE_MEDIA}{.poster{${boxVars(meta.mobileBox)}}}`
+const FRAME = {
+  left: 'calc(50% + var(--x0) * var(--u))',
+  top: 'calc(50% - var(--y1) * var(--u))',
+  width: 'calc((var(--x1) - var(--x0)) * var(--u))',
+  height: 'calc((var(--y1) - var(--y0)) * var(--u))',
+}
 
-// <picture>: el navegador elige la versión sin JavaScript, con los mismos media que la precarga.
-function Photo({ small, large, className }) {
+// <picture>: el navegador elige la versión sin JavaScript.
+function Photo({ srcs, className }) {
   return (
     <picture>
-      <source media={LARGE_MEDIA} srcSet={large} />
-      <img className={className} src={small} alt="" style={FRAME} decoding="async" />
+      {['ml', 'ms', 'l'].map((k) => (
+        <source key={k} media={MEDIA[k]} srcSet={srcs[k]} />
+      ))}
+      <img className={className} src={srcs.s} alt="" style={FRAME} decoding="async" />
     </picture>
   )
 }
@@ -53,8 +56,9 @@ export default function MedallionPoster({ open, setOpen, leaving, keepOpenImage 
       style={{ '--u': MEDALLION_SCALE_CSS }}
       aria-hidden={leaving || undefined}
     >
-      <Photo className="poster__img" small={closedS} large={closedL} />
-      {wantOpen && <Photo className="poster__img poster__img--open" small={openS} large={openL} />}
+      <style>{BOX_CSS}</style>
+      <Photo className="poster__img" srcs={CLOSED} />
+      {wantOpen && <Photo className="poster__img poster__img--open" srcs={OPEN} />}
       <div className="poster__overlay">
         {SECTIONS.map((s) => (
           <Link

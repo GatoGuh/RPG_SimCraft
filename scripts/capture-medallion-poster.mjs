@@ -175,5 +175,6 @@ const meta = {
   pxPerUnit: Object.fromEntries(Object.entries(SIZES).map(([s, k]) => [s, Math.round(u * SCALE * k * 1000) / 1000])),
 }
 writeFileSync(asset('medallion-poster.json'), JSON.stringify(meta, null, 2) + '\n')
+console.log('Ahora: node scripts/crop-medallion-mobile.mjs (versión recortada para móvil)')
 console.log(meta)
 await browser.close()
