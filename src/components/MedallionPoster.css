@@ -4,6 +4,7 @@
 .poster {
   position: absolute;
   inset: 0;
+  pointer-events: auto;
   transition: opacity 0.45s ease;
 }
 

@@ -45,6 +45,9 @@
   justify-content: center;
   container-type: size;
   position: relative; /* la foto del medallón se coloca respecto a él */
+  /* Queda encima del lienzo 3D (.m3d): sin esto se quedaría los clics del medallón. Solo la
+     foto, mientras se ve, recibe clics (MedallionPoster.css). */
+  pointer-events: none;
 }
 
 /* Hueco para el panel de donaciones cerrado (74 px de alto, a 12 px del borde): ver
