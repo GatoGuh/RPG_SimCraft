@@ -7,12 +7,18 @@
   display: flex;
   flex-direction: column;
   background-color: var(--bg);
-  /* Grano de piedra (baldosa pequeña repetida) sobre el dibujo de la forja */
-  background-image: url('../assets/stone-noise.svg'), url('../assets/forge-floor.svg');
+  /* Grano de piedra (baldosa pequeña repetida) sobre el dibujo de la forja. El dibujo es un WebP
+     (scripts/rasterize-forge-bg.mjs); la home elige el tamaño en --forge-img. */
+  background-image: url('../assets/stone-noise.svg'), var(--forge-img, url('../assets/forge-floor-1800.webp'));
   background-repeat: repeat, no-repeat;
   background-attachment: fixed, fixed;
   background-size: 256px, var(--forge-size, cover);
   background-position: 0 0, var(--forge-pos, center);
+}
+
+/* En la home se espera a que Home.jsx diga qué tamaño hace falta: así no se descargan los dos. */
+.layout:has(.home) {
+  background-image: url('../assets/stone-noise.svg'), var(--forge-img, none);
 }
 
 /* Resplandor de la lava que parpadea sobre el suelo */

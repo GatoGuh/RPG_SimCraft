@@ -1,3 +1,48 @@
+/* Fuentes servidas desde la propia web (subconjunto latino de Google Fonts, licencia OFL):
+   sin la hoja de estilos externa que bloqueaba el primer pintado. */
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/alegreya-sans-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/alegreya-sans-400-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/alegreya-sans-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/alegreya-sans-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: url('/fonts/cinzel-variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'New Rocker';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/new-rocker-400.woff2') format('woff2');
+}
+
 /* Estilo «forja»: hierro ennegrecido con letras de bronce incrustado. El metal está frío
    hasta que se toca: al pasar o enfocar, los textos se ponen al rojo como la lava. */
 :root {

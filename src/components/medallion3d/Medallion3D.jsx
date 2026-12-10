@@ -13,11 +13,12 @@ import {
   R_OUT,
   SECTIONS,
   bossGeometry,
+  medallionScale,
   chainLinkGeometry,
   crackWallGeometry,
   segmentGeometries,
 } from './geometry.js'
-import { makeHaloTexture, makeHammeredNormal, makeMedallionTextures } from './textures.js'
+import { loadMedallionTextures, makeHaloTexture, makeHammeredNormal } from './textures.js'
 import { Embers } from './effects.jsx'
 import Tools, { FLOOR_Z } from './Tools.jsx'
 import './Medallion3D.css'
@@ -27,6 +28,10 @@ const CLOSED_GAP = 0 // cerrado, las piezas encajan sin rendija: no se ve la lav
 const LINK_STEP = 0.31 // distancia entre eslabones
 const LABEL_RADIUS = 1.56 // distancia del centro a la que van los textos de cada pieza
 const FRONT = PLATE_DEPTH / 2 // cara delantera de la placa
+
+// Las texturas de la cara se empiezan a generar (en un worker) en cuanto llega este módulo,
+// mientras React monta el resto.
+loadMedallionTextures()
 
 const reducedMotion =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -50,6 +55,7 @@ export default function Medallion3D({ stageRef, onNavigate, onUnit }) {
   const [unit, setUnit] = useState(0) // píxeles por unidad de mundo
   const [open, setOpen] = useState(false)
   const [hovered, setHovered] = useState(null) // ruta de la pieza o 'center'
+  const [face, setFace] = useState(null) // texturas de la cara, cuando el worker termina
   // El tamaño del medallón se comparte con la página (para colocar el crisol del fondo).
   const handleUnit = useCallback(
     (u) => {
@@ -79,6 +85,14 @@ export default function Medallion3D({ stageRef, onNavigate, onUnit }) {
     return () => ro.disconnect()
   }, [stageRef])
 
+  useEffect(() => {
+    let alive = true
+    loadMedallionTextures().then((f) => alive && setFace(f))
+    return () => {
+      alive = false
+    }
+  }, [])
+
   // Escape vuelve a cerrar el medallón.
   useEffect(() => {
     if (!open) return
@@ -105,8 +119,9 @@ export default function Medallion3D({ stageRef, onNavigate, onUnit }) {
 
         <ForgeEnvironment />
 
-        {layout && (
+        {layout && face && (
           <Scene
+            face={face}
             layout={layout}
             open={open}
             setOpen={setOpen}
@@ -196,10 +211,9 @@ function ForgeEnvironment() {
 // Las texturas se generan una sola vez por visita, aunque React monte la escena dos veces
 // (modo estricto en desarrollo) o se vuelva a la home.
 let materialsCache = null
-const getMaterials = () => (materialsCache ??= createMaterials())
+const getMaterials = (face) => (materialsCache ??= createMaterials(face))
 
-function createMaterials() {
-  const face = makeMedallionTextures()
+function createMaterials(face) {
   const hammered = makeHammeredNormal()
   hammered.repeat.set(3, 3)
   const sideNormal = makeHammeredNormal(9)
@@ -274,9 +288,9 @@ function placeOverlay(el, object, camera, size) {
   el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
 }
 
-function Scene({ layout, open, setOpen, hovered, setHovered, onNavigate, onUnit, overlay }) {
+function Scene({ face, layout, open, setOpen, hovered, setHovered, onNavigate, onUnit, overlay }) {
   const { size, viewport } = useThree()
-  const [mats] = useState(getMaterials)
+  const [mats] = useState(() => getMaterials(face))
   const progress = useRef(0) // 0 cerrado → 1 abierto
   const flicker = useRef(1) // parpadeo del fuego, compartido con las piezas
   const tilt = useRef()
@@ -289,8 +303,7 @@ function Scene({ layout, open, setOpen, hovered, setHovered, onNavigate, onUnit,
 
   // Pasar de píxeles del hueco a unidades de mundo (plano z = 0).
   const factor = viewport.width / size.width
-  const fitPx = Math.min(layout.w, layout.h)
-  const pxPerUnit = Math.min(fitPx / 5.6, 540 / (R_OUT * 2))
+  const pxPerUnit = medallionScale(layout.w, layout.h)
   const scale = pxPerUnit * factor
   const position = [(layout.cx - size.width / 2) * factor, -(layout.cy - size.height / 2) * factor, 0]
 
