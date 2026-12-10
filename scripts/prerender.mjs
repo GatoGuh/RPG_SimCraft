@@ -3,9 +3,11 @@
 //     hidrata (main.jsx). Así título, panel y foto del medallón se pintan sin esperar al JS.
 //  2. Precarga la foto del medallón que corresponde a cada pantalla.
 //  3. Pone el CSS dentro del HTML: una petición menos que bloquea el primer pintado.
-//  4. Comprime con gzip las fuentes y las imágenes WebP (vercel.json las sirve con
-//     Content-Encoding: gzip). Ya van comprimidas por formato y casi no cambian, pero las
-//     herramientas que puntúan la web (Pingdom) penalizan cualquier archivo servido sin gzip.
+//  4. Comprime con gzip las fuentes, las imágenes WebP y los iconos y robots.txt (vercel.json
+//     los sirve con
+//     Content-Encoding: gzip). Las fuentes y WebP ya van comprimidos por formato, y Vercel no
+//     comprime los archivos de menos de 1 KB, pero las herramientas que puntúan la web
+//     (Pingdom) penalizan cualquier archivo servido sin gzip.
 //     Por eso `vite preview` ya no las muestra: no sabe que están comprimidas.
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
@@ -50,4 +52,5 @@ const gzipFiles = (dir, test) => {
 }
 gzipFiles('dist/fonts', (name) => name.endsWith('.woff2'))
 gzipFiles('dist/assets', (name) => name.endsWith('.webp'))
-console.log('Home prerenderizada; CSS en el HTML; fuentes e imágenes en gzip')
+gzipFiles('dist', (name) => ['favicon.ico', 'favicon.svg', 'robots.txt'].includes(name))
+console.log('Home prerenderizada; CSS en el HTML; fuentes, imágenes e iconos en gzip')

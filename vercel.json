@@ -30,6 +30,15 @@
           "value": "gzip"
         }
       ]
+    },
+    {
+      "source": "/(favicon\\.ico|favicon\\.svg|robots\\.txt)",
+      "headers": [
+        {
+          "key": "Content-Encoding",
+          "value": "gzip"
+        }
+      ]
     }
   ]
 }
