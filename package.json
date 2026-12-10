@@ -25,6 +25,7 @@
     "oxlint": "^1.94.0",
     "puppeteer-core": "^24.43.1",
     "sharp": "^0.35.6",
+    "subset-font": "^2.10.0",
     "vite": "^8.4.0"
   }
 }
