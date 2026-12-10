@@ -21,6 +21,15 @@
           "value": "gzip"
         }
       ]
+    },
+    {
+      "source": "/assets/(.*)\\.webp",
+      "headers": [
+        {
+          "key": "Content-Encoding",
+          "value": "gzip"
+        }
+      ]
     }
   ]
 }

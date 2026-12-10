@@ -3,10 +3,10 @@
 //     hidrata (main.jsx). Así título, panel y foto del medallón se pintan sin esperar al JS.
 //  2. Precarga la foto del medallón que corresponde a cada pantalla.
 //  3. Pone el CSS dentro del HTML: una petición menos que bloquea el primer pintado.
-//  4. Comprime con gzip las fuentes (vercel.json las sirve con Content-Encoding: gzip). Los
-//     .woff2 ya van comprimidos y casi no cambian, pero las herramientas que puntúan la web
-//     (Pingdom) penalizan cualquier archivo servido sin gzip. Por eso `vite preview` ya no
-//     muestra esas fuentes: no sabe que están comprimidas.
+//  4. Comprime con gzip las fuentes y las imágenes WebP (vercel.json las sirve con
+//     Content-Encoding: gzip). Ya van comprimidas por formato y casi no cambian, pero las
+//     herramientas que puntúan la web (Pingdom) penalizan cualquier archivo servido sin gzip.
+//     Por eso `vite preview` ya no las muestra: no sabe que están comprimidas.
 import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -41,9 +41,13 @@ replaceOnce(css[0], `<style>${styles}</style>`, 'la hoja de estilos')
 writeFileSync(file, html)
 rmSync(path('dist-ssr'), { recursive: true, force: true })
 
-// 4. Fuentes en gzip.
-for (const font of readdirSync(path('dist/fonts'))) {
-  const f = path(`dist/fonts/${font}`)
-  writeFileSync(f, gzipSync(readFileSync(f), { level: 9 }))
+// 4. Fuentes e imágenes WebP en gzip.
+const gzipFiles = (dir, test) => {
+  for (const name of readdirSync(path(dir)).filter(test)) {
+    const f = path(`${dir}/${name}`)
+    writeFileSync(f, gzipSync(readFileSync(f), { level: 9 }))
+  }
 }
-console.log('Home prerenderizada; CSS en el HTML; fuentes en gzip')
+gzipFiles('dist/fonts', (name) => name.endsWith('.woff2'))
+gzipFiles('dist/assets', (name) => name.endsWith('.webp'))
+console.log('Home prerenderizada; CSS en el HTML; fuentes e imágenes en gzip')
