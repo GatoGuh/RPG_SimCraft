@@ -28,6 +28,53 @@
   font-display: swap;
   src: url('/fonts/alegreya-sans-700.woff2') format('woff2');
 }
+/* Letra de reserva mientras llega Alegreya Sans: Arial (o sus equivalentes en Linux)
+   ajustada al ancho y alto de Alegreya, para que el texto ocupe las mismas líneas antes y
+   después de cargar la fuente y no se mueva nada (CLS). size-adjust = ancho de Alegreya /
+   ancho de Arial con el mismo texto; ascent/descent = 80 % / 20 % de Alegreya / size-adjust. */
+@font-face {
+  font-family: 'Alegreya Sans Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo');
+  font-weight: 400;
+  font-style: normal;
+  size-adjust: 84.65%;
+  ascent-override: 94.51%;
+  descent-override: 23.63%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Arimo');
+  font-weight: 500;
+  font-style: normal;
+  size-adjust: 85.57%;
+  ascent-override: 93.49%;
+  descent-override: 23.37%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Arimo Bold');
+  font-weight: 700;
+  font-style: normal;
+  size-adjust: 80.78%;
+  ascent-override: 99.03%;
+  descent-override: 24.76%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans Fallback';
+  src: local('Arial Italic'), local('Arial-ItalicMT'), local('Liberation Sans Italic'), local('Arimo Italic');
+  font-weight: 400;
+  font-style: italic;
+  size-adjust: 76.27%;
+  ascent-override: 104.89%;
+  descent-override: 26.22%;
+  line-gap-override: 0%;
+}
 @font-face {
   font-family: 'Cinzel';
   font-style: normal;
@@ -62,7 +109,7 @@
   --heat: #ff9a4d; /* texto al rojo (hover / foco) */
 
   /* Cinzel (capitales romanas, como las de una moneda) para rótulos; Alegreya Sans para leer */
-  --font-body: 'Alegreya Sans', system-ui, sans-serif;
+  --font-body: 'Alegreya Sans', 'Alegreya Sans Fallback', system-ui, sans-serif;
   --font-display: 'Cinzel', Georgia, serif;
   --font-title: var(--font-display);
   --font-logo: var(--font-display);
