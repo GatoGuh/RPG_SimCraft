@@ -159,6 +159,28 @@ export default function Home({ donationOpen, setDonationOpen, donateRequest }) {
         </p>
       </header>
 
+      {/* Descripción de la web para lectores de pantalla y agentes (no se ve: el medallón ya lo
+          cuenta con imágenes). Va en el HTML prerenderizado, sin esperar al JS. */}
+      <section className="sr-only" aria-labelledby="home-about">
+        <h2 id="home-about">Qué es RPG SimCraft</h2>
+        <p>
+          RPG SimCraft es un simulador de crafteo para videojuegos RPG: un simulador de fabricación de
+          objetos que permite probar recetas de crafteo sin gastar los recursos del juego y compartir
+          cada receta paso a paso con otros jugadores.
+        </p>
+        <p>
+          Es una herramienta gratuita y no oficial, creada como proyecto académico. Los juegos y sus
+          marcas pertenecen a sus respectivos autores.
+        </p>
+        <h2>Secciones</h2>
+        <ul>
+          <li>Seleccionar juego: elegir un juego para simular su sistema de fabricación y buscar recetas.</li>
+          <li>Editor de simuladores: implementar el sistema de crafteo de un juego nuevo.</li>
+          <li>Petición de adición: pedir que se añada un juego que todavía no está.</li>
+        </ul>
+        <p>Estas secciones están en desarrollo; por ahora solo está disponible la página de inicio.</p>
+      </section>
+
       {/* Hueco que ocupa el alto sobrante: el medallón 3D se coloca encima. Dentro va la foto
           del medallón: mientras carga el 3D, o en su lugar si no hay GPU. */}
       <div ref={stageRef} className="home__stage">

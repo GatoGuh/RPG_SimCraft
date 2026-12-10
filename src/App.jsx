@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
 import Placeholder from './pages/Placeholder.jsx'
+import { NOT_FOUND_TITLE, PLACEHOLDER_PAGES } from './site.js'
 
 // Rutas de las pantallas del mockup (P01–P09).
 // De momento solo P01 · Inicio está implementada; el resto muestra un aviso.
@@ -30,12 +31,10 @@ export default function App() {
             />
           }
         />
-        <Route path="juegos" element={<Placeholder code="P03" title="Seleccionar juego" />} />
-        <Route path="editor" element={<Placeholder code="P04" title="Editor de simuladores" />} />
-        <Route path="peticion" element={<Placeholder code="P05" title="Petición de adición" />} />
-        <Route path="login" element={<Placeholder code="P02" title="Iniciar sesión" />} />
-        <Route path="registro" element={<Placeholder code="P02" title="Crear cuenta" />} />
-        <Route path="*" element={<Placeholder title="Página no encontrada" />} />
+        {PLACEHOLDER_PAGES.map(({ path, code, title }) => (
+          <Route key={path} path={path} element={<Placeholder code={code} title={title} />} />
+        ))}
+        <Route path="*" element={<Placeholder title={NOT_FOUND_TITLE} />} />
       </Route>
     </Routes>
   )

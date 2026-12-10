@@ -1,48 +1,74 @@
 // Último paso de `npm run build`, después de las dos compilaciones (cliente y servidor):
-//  1. Mete el HTML de la home (src/entry-server.jsx) en dist/index.html; al cargar, React lo
-//     hidrata (main.jsx). Así título, panel y foto del medallón se pintan sin esperar al JS.
-//  2. Precarga la foto del medallón que corresponde a cada pantalla.
+//  1. Genera el HTML de cada página (src/entry-server.jsx): la home en dist/index.html, las
+//     pantallas provisionales en dist/<ruta>/index.html y la de página no encontrada en
+//     dist/404.html. Al cargar, React lo hidrata (main.jsx). Así el contenido se ve sin JS.
+//  2. En la home: precarga la foto del medallón de cada pantalla, añade los datos JSON-LD
+//     (WebApplication) y enlaza su versión Markdown (public/index.md, ver vercel.json).
 //  3. Pone el CSS dentro del HTML: una petición menos que bloquea el primer pintado.
 //  4. Recorta las fuentes a los caracteres que usa la web: New Rocker a las letras del título
 //     (ForgeSign.jsx) y las demás al latín completo más los símbolos que aparecen en src.
-//  5. Comprime con gzip todo lo que se sirve (HTML, JS, CSS, fuentes, imágenes, iconos y
-//     robots.txt); vercel.json lo sirve con Content-Encoding: gzip. Vercel ya comprime por su
-//     cuenta, pero con brotli, que Pingdom (Chrome 61) no reconoce, y no toca los archivos de
-//     menos de 1 KB ni las fuentes y WebP. Pingdom penaliza cualquier archivo sin gzip.
+//  5. Comprime con gzip todos los archivos de dist; vercel.json los sirve con
+//     Content-Encoding: gzip. Vercel ya comprime por su cuenta, pero con brotli, que Pingdom
+//     (Chrome 61) no reconoce, y no toca los archivos de menos de 1 KB ni las fuentes y WebP.
+//     Pingdom penaliza cualquier archivo sin gzip.
 //     Por eso `vite preview` ya no sirve la web: no sabe que los archivos están comprimidos.
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import subsetFont from 'subset-font'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { NOT_FOUND_TITLE, PLACEHOLDER_PAGES, SITE } from '../src/site.js'
 
 const path = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url))
 const { render } = await import(pathToFileURL(path('dist-ssr/entry-server.js')).href)
-const page = render('/')
 
-const file = path('dist/index.html')
-let html = readFileSync(file, 'utf8')
-const replaceOnce = (from, to, what) => {
+let template = readFileSync(path('dist/index.html'), 'utf8')
+const replaceOnce = (html, from, to, what) => {
   if (!html.includes(from)) throw new Error(`No se encuentra ${what} en dist/index.html`)
-  html = html.replace(from, to)
+  return html.replace(from, to)
 }
 
-// 1. La home.
-replaceOnce('<div id="root"></div>', `<div id="root">${page.html}</div>`, 'el <div id="root">')
-
-// 2. La foto del medallón, la primera de todas las peticiones de imagen.
-const preloads = page.preloads.map(
-  ({ href, media }) =>
-    `<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="${href}" media="${media}" />`,
-).join('\n    ')
-replaceOnce('<title>', `${preloads}\n    <title>`, 'el <title>')
-
-// 3. El CSS de la página, dentro del HTML.
-const css = html.match(/<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/)
+// 3. El CSS de la web, dentro del HTML (igual en todas las páginas).
+const css = template.match(/<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/)
 if (!css) throw new Error('No se encuentra la hoja de estilos en dist/index.html')
-const styles = readFileSync(path(`dist${css[1]}`), 'utf8')
-replaceOnce(css[0], `<style>${styles}</style>`, 'la hoja de estilos')
+template = replaceOnce(template, css[0], `<style>${readFileSync(path(`dist${css[1]}`), 'utf8')}</style>`, 'la hoja de estilos')
 
-writeFileSync(file, html)
+// Datos estructurados de la home (schema.org), para buscadores y agentes.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: SITE.name,
+  url: SITE.url,
+  description: SITE.description,
+  applicationCategory: 'GameApplication',
+  operatingSystem: 'Web',
+  browserRequirements: 'Navegador con JavaScript; WebGL opcional para el medallón 3D',
+  inLanguage: 'es',
+  isAccessibleForFree: true,
+  keywords: SITE.keywords.join(', '),
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+}
+
+// 1 y 2. Cada página: su HTML dentro de #root, su título y, en la home, lo propio de la home.
+const pageHtml = (url, title, extraHead = []) => {
+  let html = replaceOnce(template, '<div id="root"></div>', `<div id="root">${render(url).html}</div>`, 'el <div id="root">')
+  html = replaceOnce(html, `<title>${SITE.name}</title>`, `<title>${title}</title>`, 'el <title>')
+  if (extraHead.length) html = replaceOnce(html, '<title>', `${extraHead.join('\n    ')}\n    <title>`, 'el <title>')
+  return html
+}
+const write = (file, html) => {
+  mkdirSync(path(file.replace(/\/[^/]+$/, '')), { recursive: true })
+  writeFileSync(path(file), html)
+}
+
+const { preloads } = render('/')
+write('dist/index.html', pageHtml('/', SITE.title, [
+  ...preloads.map(({ href, media }) =>
+    `<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="${href}" media="${media}" />`),
+  '<link rel="alternate" type="text/markdown" href="/index.md" />',
+  `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`,
+]))
+for (const { path: route, title } of PLACEHOLDER_PAGES) write(`dist/${route}/index.html`, pageHtml(`/${route}`, `${title} · ${SITE.name}`))
+write('dist/404.html', pageHtml('/404', `${NOT_FOUND_TITLE} · ${SITE.name}`))
 rmSync(path('dist-ssr'), { recursive: true, force: true })
 
 // 4. Fuentes recortadas.
@@ -62,13 +88,12 @@ for (const name of readdirSync(path('dist/fonts')).filter((n) => n.endsWith('.wo
 }
 
 // 5. Todo en gzip.
-const gzipFiles = (dir, test) => {
-  for (const name of readdirSync(path(dir)).filter(test)) {
-    const f = path(`${dir}/${name}`)
-    writeFileSync(f, gzipSync(readFileSync(f), { level: 9 }))
+const gzipAll = (dir) => {
+  for (const e of readdirSync(path(dir), { withFileTypes: true })) {
+    const f = `${dir}/${e.name}`
+    if (e.isDirectory()) gzipAll(f)
+    else writeFileSync(path(f), gzipSync(readFileSync(path(f)), { level: 9 }))
   }
 }
-gzipFiles('dist/fonts', (name) => name.endsWith('.woff2'))
-gzipFiles('dist/assets', () => true)
-gzipFiles('dist', (name) => name.includes('.'))
-console.log('Home prerenderizada; CSS en el HTML; fuentes recortadas; todo en gzip')
+gzipAll('dist')
+console.log(`Páginas prerenderizadas: ${PLACEHOLDER_PAGES.length + 2}; CSS en el HTML; fuentes recortadas; todo en gzip`)

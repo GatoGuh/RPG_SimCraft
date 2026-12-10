@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://rpg-sim-craft.vercel.app/sitemap.xml

@@ -1,0 +1,15 @@
+# RPG SimCraft
+
+> Simulador de crafteo para videojuegos RPG: simula la fabricación de objetos sin gastar recursos y comparte la receta paso a paso. Herramienta gratuita y no oficial, creada como proyecto académico; está en desarrollo y por ahora solo está disponible la página de inicio.
+
+Los juegos y sus marcas pertenecen a sus respectivos autores. La web está en español.
+
+## Páginas
+
+- [Inicio](https://rpg-sim-craft.vercel.app/index.md): qué es RPG SimCraft, sus secciones y cómo apoyarlo con donaciones.
+
+## Optional
+
+- [Seleccionar juego](https://rpg-sim-craft.vercel.app/juegos): elegir un juego para simular su sistema de fabricación (en desarrollo).
+- [Editor de simuladores](https://rpg-sim-craft.vercel.app/editor): implementar el sistema de crafteo de un juego nuevo (en desarrollo).
+- [Petición de adición](https://rpg-sim-craft.vercel.app/peticion): pedir que se añada un juego (en desarrollo).
