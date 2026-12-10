@@ -24,11 +24,33 @@ function useForgeUnderMedallion(stageRef) {
   useLayoutEffect(() => {
     const root = document.documentElement
     const dpr = window.devicePixelRatio || 1
-    // La imagen grande solo si la pequeña se vería borrosa (en píxeles reales de pantalla). Una
-    // vez puesta la grande no se vuelve a la pequeña al encoger la ventana: ya está descargada.
+    // La imagen grande solo si la pequeña se vería borrosa (en píxeles reales de pantalla). Se
+    // empieza siempre con la pequeña: la grande se descarga y decodifica cuando la página ya ha
+    // cargado y el navegador está libre (decodificarla cuesta mucho en móvil y retrasaba el
+    // primer pintado), y entonces se cambia. Una vez puesta no se vuelve a la pequeña.
     let large = false
+    let upgrading = false
+    let cancelled = false
+    const upgrade = () => {
+      const idle = window.requestIdleCallback ?? ((fn) => setTimeout(fn, 200))
+      const go = () =>
+        idle(() => {
+          const img = new Image()
+          img.src = floorLarge
+          img.decode().then(() => {
+            if (cancelled) return
+            large = true
+            root.style.setProperty('--forge-img', `url(${floorLarge})`)
+          }, () => {})
+        }, { timeout: 4000 })
+      if (document.readyState === 'complete') go()
+      else window.addEventListener('load', go, { once: true })
+    }
     const setImage = (drawnPx) => {
-      large ||= drawnPx * dpr > 1800 * 1.25
+      if (!large && !upgrading && drawnPx * dpr > 1800 * 1.25) {
+        upgrading = true
+        upgrade()
+      }
       root.style.setProperty('--forge-img', `url(${large ? floorLarge : floorSmall})`)
     }
     // El fondo es de la página entera (.layout) y se desplaza con ella: todo se mide respecto
@@ -69,6 +91,7 @@ function useForgeUnderMedallion(stageRef) {
     ro.observe(page)
     window.addEventListener('resize', place)
     return () => {
+      cancelled = true
       ro.disconnect()
       window.removeEventListener('resize', place)
       for (const v of ['--forge-img', '--forge-size', '--forge-pos', '--forge-cx', '--forge-cy']) root.style.removeProperty(v)
