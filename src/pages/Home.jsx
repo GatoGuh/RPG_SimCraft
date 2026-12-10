@@ -157,6 +157,12 @@ export default function Home({ donationOpen, setDonationOpen, donateRequest }) {
         <p className="home__tagline">
           Simula la fabricación de objetos sin gastar recursos y comparte la receta paso a paso.
         </p>
+        {/* Propuesta de valor en tres claves: qué es, qué da y cuánto cuesta */}
+        <ul className="home__perks">
+          <li>Simulador de crafteo para RPG</li>
+          <li>Recetas paso a paso</li>
+          <li>Gratis y sin publicidad</li>
+        </ul>
       </header>
 
       {/* Descripción de la web para lectores de pantalla y agentes (no se ve: el medallón ya lo

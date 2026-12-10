@@ -209,6 +209,17 @@
   }
 }
 
+/* Tablet estrecha: el menú, un poco más pequeño, cabe entero en su fila (si no, «Donar»
+   bajaba de línea con un rombo suelto delante) */
+@media (max-width: 800px) {
+  .site-header__nav {
+    font-size: 16px;
+  }
+  .site-header__nav > * + *::before {
+    margin: 0 12px;
+  }
+}
+
 /* Móvil: las tres secciones ya están en el medallón; en la barra solo queda Donar y la cuenta */
 @media (max-width: 640px) {
   .site-header,

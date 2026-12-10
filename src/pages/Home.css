@@ -35,6 +35,47 @@
     0 0 14px rgba(0, 0, 0, 0.95);
 }
 
+/* Tres claves bajo la frase, separadas por los rombos de bronce del menú; discretas */
+.home__perks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 0;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(13px, 1.7vh, 15px);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #c9a877;
+  text-shadow:
+    0 1px 2px #000,
+    0 0 10px rgba(0, 0, 0, 0.9);
+}
+.home__perks li + li::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 12px;
+  vertical-align: middle;
+  background: #a8783f;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px #2a1a0a;
+}
+
+/* En pantallas estrechas no caben en una línea: la primera va sola y las otras dos debajo
+   (así ningún rombo queda suelto al principio de línea) */
+@media (max-width: 720px) {
+  .home__perks li:first-child {
+    flex-basis: 100%;
+  }
+  .home__perks li:nth-child(2)::before {
+    display: none;
+  }
+}
+
 /* Hueco flexible para el medallón: toma el alto restante */
 .home__stage {
   flex: 1 1 0;
