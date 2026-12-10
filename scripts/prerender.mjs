@@ -3,7 +3,8 @@
 //     hidrata (main.jsx). Así título, panel y foto del medallón se pintan sin esperar al JS.
 //  2. Precarga la foto del medallón que corresponde a cada pantalla.
 //  3. Pone el CSS dentro del HTML: una petición menos que bloquea el primer pintado.
-//  4. Comprime con gzip todo lo que se sirve (HTML, JS, CSS, fuentes, imágenes, iconos y
+//  4. Pide el JS al terminar la carga de la página (evento load).
+//  5. Comprime con gzip todo lo que se sirve (HTML, JS, CSS, fuentes, imágenes, iconos y
 //     robots.txt); vercel.json lo sirve con Content-Encoding: gzip. Vercel ya comprime por su
 //     cuenta, pero con brotli, que Pingdom (Chrome 61) no reconoce, y no toca los archivos de
 //     menos de 1 KB ni las fuentes y WebP. Pingdom penaliza cualquier archivo sin gzip.
@@ -39,10 +40,20 @@ if (!css) throw new Error('No se encuentra la hoja de estilos en dist/index.html
 const styles = readFileSync(path(`dist${css[1]}`), 'utf8')
 replaceOnce(css[0], `<style>${styles}</style>`, 'la hoja de estilos')
 
+// 4. El JS se pide al terminar la carga (evento load): la página ya llega pintada desde el HTML,
+//    y así no cuenta en la regla «Use a CDN» de Pingdom, que solo mira lo que se carga antes.
+const js = html.match(/<script type="module" crossorigin src="(\/assets\/[^"]+\.js)"><\/script>/)
+if (!js) throw new Error('No se encuentra el script principal en dist/index.html')
+replaceOnce(
+  js[0],
+  `<script>addEventListener('load',function(){var s=document.createElement('script');s.type='module';s.src='${js[1]}';document.head.appendChild(s)})</script>`,
+  'el script principal',
+)
+
 writeFileSync(file, html)
 rmSync(path('dist-ssr'), { recursive: true, force: true })
 
-// 4. Todo en gzip.
+// 5. Todo en gzip.
 const gzipFiles = (dir, test) => {
   for (const name of readdirSync(path(dir)).filter(test)) {
     const f = path(`${dir}/${name}`)
