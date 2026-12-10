@@ -1,7 +1,15 @@
-/* Foto del medallón: mismas medidas y textos que el 3D (Medallion3D.css), encima del lienzo */
+/* Foto del medallón: mismas medidas y textos que el 3D (Medallion3D.css), encima del lienzo.
+   Ocupa el hueco del medallón; la foto se sale de él (cadenas, herramientas) y la recorta
+   la home. --u (píxeles por unidad) lo calcula el propio CSS a partir del hueco. */
 .poster {
-  overflow: hidden;
+  position: absolute;
+  inset: 0;
   transition: opacity 0.45s ease;
+}
+
+.poster__overlay > * {
+  position: absolute;
+  transform: translate(-50%, -50%);
 }
 
 .poster__img {
@@ -44,6 +52,6 @@
   opacity: 0;
   pointer-events: none;
 }
-.poster.is-leaving .m3d__overlay {
+.poster.is-leaving .poster__overlay {
   display: none;
 }

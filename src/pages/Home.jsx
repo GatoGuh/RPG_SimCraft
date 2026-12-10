@@ -136,20 +136,18 @@ export default function Home({ donationOpen, setDonationOpen, donateRequest }) {
         </p>
       </header>
 
-      {/* Hueco que ocupa el alto sobrante: el medallón (3D o foto) se coloca encima */}
-      <div ref={stageRef} className="home__stage" />
-
-      {/* Foto del medallón: mientras carga el 3D, o en su lugar si no hay GPU. Va después del
-          hueco para que este ya exista cuando la foto lo mida. */}
-      {poster !== 'gone' && (
-        <MedallionPoster
-          stageRef={stageRef}
-          open={open}
-          setOpen={setOpen}
-          leaving={poster === 'ready'}
-          keepOpenImage={use3D === false}
-        />
-      )}
+      {/* Hueco que ocupa el alto sobrante: el medallón 3D se coloca encima. Dentro va la foto
+          del medallón: mientras carga el 3D, o en su lugar si no hay GPU. */}
+      <div ref={stageRef} className="home__stage">
+        {poster !== 'gone' && (
+          <MedallionPoster
+            open={open}
+            setOpen={setOpen}
+            leaving={poster === 'ready'}
+            keepOpenImage={use3D === false}
+          />
+        )}
+      </div>
     </main>
   )
 }

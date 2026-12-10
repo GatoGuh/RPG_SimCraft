@@ -12,7 +12,11 @@ export const RIM_DEPTH = 0.14 // lo que sobresalen el aro y el collar sobre la p
 
 // Escala del medallón (píxeles por unidad de mundo) según el hueco que tiene en la página. La
 // usan la escena 3D y la home (para colocar el fondo sin esperar a que cargue three.js).
-export const medallionScale = (w, h) => Math.min(Math.min(w, h) / 5.6, 540 / (R_OUT * 2))
+export const STAGE_UNITS = 5.6 // unidades que caben en el lado menor del hueco
+export const MAX_PX_PER_UNIT = 540 / (R_OUT * 2) // como mucho, 540 px de diámetro
+export const medallionScale = (w, h) => Math.min(Math.min(w, h) / STAGE_UNITS, MAX_PX_PER_UNIT)
+// Lo mismo en CSS, para usar dentro del hueco (que es un contenedor: 100cqmin = su lado menor).
+export const MEDALLION_SCALE_CSS = `min(100cqmin / ${STAGE_UNITS}, ${MAX_PX_PER_UNIT}px)`
 
 // Trazado general de la grieta a 30°, del borde interior al exterior. Las otras dos son la
 // misma girada, pero cada una con su propia fractura irregular (ver roughen).

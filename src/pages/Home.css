@@ -44,6 +44,7 @@
   align-items: center;
   justify-content: center;
   container-type: size;
+  position: relative; /* la foto del medallón se coloca respecto a él */
 }
 
 /* Hueco para el panel de donaciones cerrado (74 px de alto, a 12 px del borde): ver
