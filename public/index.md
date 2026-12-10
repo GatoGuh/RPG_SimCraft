@@ -20,5 +20,8 @@ RPG SimCraft es gratuito. Las donaciones (3 €, 5 €, 10 € u otra cantidad) 
 
 ## Más información
 
+- [Acerca de](https://rpg-sim-craft.vercel.app/about): el proyecto y su estado.
+- [Contacto](https://rpg-sim-craft.vercel.app/contact): correo para dudas, errores y propuestas de juegos.
+- [Política de privacidad](https://rpg-sim-craft.vercel.app/privacy)
 - [llms.txt](https://rpg-sim-craft.vercel.app/llms.txt): resumen de la web para agentes de IA.
 - [Mapa del sitio](https://rpg-sim-craft.vercel.app/sitemap.xml)

@@ -3,4 +3,13 @@
   <url>
     <loc>https://rpg-sim-craft.vercel.app/</loc>
   </url>
+  <url>
+    <loc>https://rpg-sim-craft.vercel.app/about</loc>
+  </url>
+  <url>
+    <loc>https://rpg-sim-craft.vercel.app/contact</loc>
+  </url>
+  <url>
+    <loc>https://rpg-sim-craft.vercel.app/privacy</loc>
+  </url>
 </urlset>

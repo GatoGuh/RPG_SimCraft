@@ -185,6 +185,21 @@
   color: var(--text-muted);
 }
 
+/* Acerca de · Contacto · Privacidad */
+.site-footer__links {
+  display: flex;
+  gap: 0 14px;
+}
+.site-footer__links a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.site-footer__links a:hover,
+.site-footer__links a[aria-current='page'] {
+  color: var(--bronze-hi);
+  text-decoration: underline;
+}
+
 /* Tablet: el menú baja a su propia fila, centrado */
 @media (max-width: 1100px) {
   .site-header__nav {

@@ -43,12 +43,21 @@ test('pantallas provisionales prerenderizadas (200 con su h1)', opts, async () =
   }
 })
 
+test('Acerca de, Contacto y Privacidad publicadas (200 con su h1)', opts, async () => {
+  for (const [path, title] of [['/about', 'Acerca de RPG SimCraft'], ['/contact', 'Contacto'], ['/privacy', 'Política de privacidad']]) {
+    const r = await get(path, 'text/html')
+    assert.equal(r.status, 200, path)
+    assert.match(await r.text(), new RegExp(`<h1[^>]*>${title}</h1>`), path)
+  }
+})
+
 test('llms.txt, robots.txt y sitemap.xml', opts, async () => {
   for (const [path, type, body] of [
     ['/llms.txt', /^text\/plain/, /^# RPG SimCraft/],
     ['/robots.txt', /^text\/plain/, /Sitemap: /],
     ['/sitemap.xml', /xml/, /<urlset/],
     ['/index.md', /^text\/markdown/, /^# RPG SimCraft/],
+    ['/og-image.jpg', /^image\/jpeg/, /^\ufffd\ufffd\ufffd/],
   ]) {
     const r = await get(path)
     assert.equal(r.status, 200, path)

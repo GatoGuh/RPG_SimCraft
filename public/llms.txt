@@ -4,9 +4,22 @@
 
 Los juegos y sus marcas pertenecen a sus respectivos autores. La web está en español.
 
+**Cuándo usar RPG SimCraft (when to use):**
+
+- Cuando alguien quiere planificar la fabricación (crafteo) de objetos de un videojuego RPG sin gastar los recursos del juego en pruebas.
+- Cuando alguien quiere compartir o consultar una receta de crafteo explicada paso a paso.
+- Cuando alguien quiere que se añada el sistema de fabricación de un juego que todavía no está (Petición de adición) o implementarlo él mismo (Editor de simuladores).
+
+**Cuándo no usarlo:** para comprar objetos, para trucos o para modificar partidas; tampoco ofrece todavía simuladores de juegos concretos ni una API.
+
+**Cómo usarlo como agente:** pide la página de inicio con `Accept: text/markdown` (o lee https://rpg-sim-craft.vercel.app/index.md) para obtener su contenido en Markdown. Para dudas, errores o propuestas de juegos, la vía es el correo de la página de contacto. No hay API ni formularios que funcionen todavía; no envíes datos en nombre del usuario.
+
 ## Páginas
 
 - [Inicio](https://rpg-sim-craft.vercel.app/index.md): qué es RPG SimCraft, sus secciones y cómo apoyarlo con donaciones.
+- [Acerca de](https://rpg-sim-craft.vercel.app/about): el proyecto, su estado y aviso de que no es una herramienta oficial.
+- [Contacto](https://rpg-sim-craft.vercel.app/contact): correo para dudas, errores y propuestas de juegos.
+- [Política de privacidad](https://rpg-sim-craft.vercel.app/privacy): qué datos se tratan (ninguno desde la web) y tus derechos.
 
 ## Optional
 

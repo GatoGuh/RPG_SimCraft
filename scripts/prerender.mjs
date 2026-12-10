@@ -1,6 +1,6 @@
 // Último paso de `npm run build`, después de las dos compilaciones (cliente y servidor):
 //  1. Genera el HTML de cada página (src/entry-server.jsx): la home en dist/index.html, las
-//     pantallas provisionales en dist/<ruta>/index.html y la de página no encontrada en
+//     pantallas provisionales y las de información en dist/<ruta>/index.html y la de página no encontrada en
 //     dist/404.html. Al cargar, React lo hidrata (main.jsx). Así el contenido se ve sin JS.
 //  2. En la home: precarga la foto del medallón de cada pantalla, añade los datos JSON-LD
 //     (WebApplication) y enlaza su versión Markdown (public/index.md, ver vercel.json).
@@ -16,7 +16,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { gzipSync } from 'node:zlib'
 import subsetFont from 'subset-font'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { NOT_FOUND_TITLE, PLACEHOLDER_PAGES, SITE } from '../src/site.js'
+import { CONTACT, INFO_PAGES, NOT_FOUND_TITLE, PLACEHOLDER_PAGES, SITE } from '../src/site.js'
 
 const path = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url))
 const { render } = await import(pathToFileURL(path('dist-ssr/entry-server.js')).href)
@@ -32,20 +32,53 @@ const css = template.match(/<link rel="stylesheet" crossorigin href="(\/assets\/
 if (!css) throw new Error('No se encuentra la hoja de estilos en dist/index.html')
 template = replaceOnce(template, css[0], `<style>${readFileSync(path(`dist${css[1]}`), 'utf8')}</style>`, 'la hoja de estilos')
 
-// Datos estructurados de la home (schema.org), para buscadores y agentes.
+// Datos estructurados de la home (schema.org), para buscadores y agentes: quién hace la web
+// (Organization, con contacto y dirección) y la propia aplicación (WebApplication).
+const orgId = `${SITE.url}#organization`
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: SITE.name,
-  url: SITE.url,
-  description: SITE.description,
-  applicationCategory: 'GameApplication',
-  operatingSystem: 'Web',
-  browserRequirements: 'Navegador con JavaScript; WebGL opcional para el medallón 3D',
-  inLanguage: 'es',
-  isAccessibleForFree: true,
-  keywords: SITE.keywords.join(', '),
-  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': orgId,
+      name: SITE.name,
+      url: SITE.url,
+      logo: new URL('/og-image.jpg', SITE.url).href,
+      description: 'Proyecto académico que desarrolla RPG SimCraft, un simulador de crafteo para videojuegos RPG.',
+      email: CONTACT.email,
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer support',
+        email: CONTACT.email,
+        availableLanguage: 'es',
+        url: new URL('/contact', SITE.url).href,
+      },
+      address: {
+        '@type': 'PostalAddress',
+        postalCode: CONTACT.postalCode,
+        addressLocality: CONTACT.locality,
+        addressRegion: CONTACT.region,
+        addressCountry: CONTACT.country,
+      },
+      knowsAbout: SITE.keywords,
+    },
+    {
+      '@type': 'WebApplication',
+      '@id': `${SITE.url}#app`,
+      name: SITE.name,
+      url: SITE.url,
+      description: SITE.description,
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Web',
+      browserRequirements: 'Navegador con JavaScript; WebGL opcional para el medallón 3D',
+      inLanguage: 'es',
+      isAccessibleForFree: true,
+      keywords: SITE.keywords.join(', '),
+      image: new URL('/og-image.jpg', SITE.url).href,
+      publisher: { '@id': orgId },
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    },
+  ],
 }
 
 // 1 y 2. Cada página: su HTML dentro de #root, su título y su identidad (URL canónica y Open
@@ -60,6 +93,12 @@ const identity = (url, title) => {
     `<meta property="og:url" content="${href}" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${SITE.description}" />`,
+    `<meta property="og:image" content="${new URL('/og-image.jpg', SITE.url).href}" />`,
+    '<meta property="og:image:type" content="image/jpeg" />',
+    '<meta property="og:image:width" content="1200" />',
+    '<meta property="og:image:height" content="630" />',
+    '<meta property="og:image:alt" content="Página de inicio de RPG SimCraft: el título sobre la forja y el medallón de bronce" />',
+    '<meta name="twitter:card" content="summary_large_image" />',
   ]
 }
 const pageHtml = (url, title, extraHead = []) => {
@@ -83,6 +122,10 @@ write('dist/index.html', pageHtml('/', SITE.title, [
 ]))
 for (const { path: route, title } of PLACEHOLDER_PAGES) {
   const full = `${title} · ${SITE.name}`
+  write(`dist/${route}/index.html`, pageHtml(`/${route}`, full, identity(`/${route}`, full)))
+}
+for (const { path: route, title } of INFO_PAGES) {
+  const full = title.includes(SITE.name) ? title : `${title} · ${SITE.name}`
   write(`dist/${route}/index.html`, pageHtml(`/${route}`, full, identity(`/${route}`, full)))
 }
 write('dist/404.html', pageHtml('/404', `${NOT_FOUND_TITLE} · ${SITE.name}`))
@@ -113,4 +156,4 @@ const gzipAll = (dir) => {
   }
 }
 gzipAll('dist')
-console.log(`Páginas prerenderizadas: ${PLACEHOLDER_PAGES.length + 2}; CSS en el HTML; fuentes recortadas; todo en gzip`)
+console.log(`Páginas prerenderizadas: ${PLACEHOLDER_PAGES.length + INFO_PAGES.length + 2}; CSS en el HTML; fuentes recortadas; todo en gzip`)

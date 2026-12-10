@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import Home from './pages/Home.jsx'
 import Placeholder from './pages/Placeholder.jsx'
+import { AboutPage, ContactPage, PrivacyPage } from './pages/InfoPages.jsx'
 import { NOT_FOUND_TITLE, PLACEHOLDER_PAGES } from './site.js'
 
 // Rutas de las pantallas del mockup (P01–P09).
@@ -34,6 +35,9 @@ export default function App() {
         {PLACEHOLDER_PAGES.map(({ path, code, title }) => (
           <Route key={path} path={path} element={<Placeholder code={code} title={title} />} />
         ))}
+        <Route path="about" element={<AboutPage />} />
+        <Route path="contact" element={<ContactPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
         <Route path="*" element={<Placeholder title={NOT_FOUND_TITLE} />} />
       </Route>
     </Routes>

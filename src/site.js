@@ -11,6 +11,24 @@ export const SITE = {
   keywords: ['simulador de crafteo', 'simulador de fabricación de objetos', 'recetas de crafteo', 'videojuegos RPG'],
 }
 
+// Contacto del proyecto: página /contact, política de privacidad y JSON-LD (Organization)
+export const CONTACT = {
+  email: 'janaponteroda@gmail.com',
+  postalCode: '08922',
+  locality: 'Santa Coloma de Gramenet',
+  region: 'Barcelona',
+  country: 'ES',
+  countryName: 'España',
+}
+
+// Páginas de información (Acerca de, Contacto, Privacidad): enlazadas en el pie.
+// Su texto está en src/pages/InfoPages.jsx.
+export const INFO_PAGES = [
+  { path: 'about', link: 'Acerca de', title: 'Acerca de RPG SimCraft' },
+  { path: 'contact', link: 'Contacto', title: 'Contacto' },
+  { path: 'privacy', link: 'Privacidad', title: 'Política de privacidad' },
+]
+
 // Pantallas aún sin hacer (P02–P05): muestran un aviso. `path` sin barra inicial, como en <Route>.
 export const PLACEHOLDER_PAGES = [
   { path: 'juegos', code: 'P03', title: 'Seleccionar juego' },

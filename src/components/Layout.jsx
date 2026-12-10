@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import ForgeSign from './ForgeSign.jsx'
+import { INFO_PAGES } from '../site.js'
 import './Layout.css'
 
 // De momento las secciones no están hechas: los enlaces no llevan a ninguna parte.
@@ -48,6 +49,13 @@ export default function Layout({ onDonate }) {
 
       <footer className="site-footer">
         <span>RPG SimCraft · proyecto académico</span>
+        <nav aria-label="Información" className="site-footer__links">
+          {INFO_PAGES.map(({ path, link }) => (
+            <NavLink key={path} to={`/${path}`}>
+              {link}
+            </NavLink>
+          ))}
+        </nav>
         <span>Herramienta no oficial. Los juegos pertenecen a sus respectivos autores.</span>
       </footer>
     </div>
