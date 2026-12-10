@@ -10,6 +10,9 @@ import openL from '../assets/medallion-open-l.webp'
 import './medallion3d/Medallion3D.css'
 import './MedallionPoster.css'
 
+// Pantallas que reciben la foto grande. Igual que en el <link rel="preload"> de index.html.
+const LARGE_MEDIA = '(max-width: 960px) and (min-resolution: 2.5dppx), (min-width: 961px) and (min-resolution: 1.5dppx)'
+
 /**
  * El medallón 3D en foto (scripts/capture-medallion-poster.mjs), cerrado y abierto. Se ve
  * mientras carga el 3D y se funde con él cuando está listo (`leaving`); en equipos sin GPU se
@@ -33,8 +36,9 @@ export default function MedallionPoster({ stageRef, open, setOpen, leaving, keep
 
   const u = layout ? medallionScale(layout.w, layout.h) : 0
   // La versión pequeña de la foto (pesa y tarda en decodificarse bastante menos: es lo primero
-  // grande que se pinta), salvo que hubiera que ampliarla mucho (móviles de densidad 3, 4K).
-  const large = u * (window.devicePixelRatio || 1) > meta.pxPerUnit.s * 1.6
+  // grande que se pinta), salvo en pantallas muy densas. Se decide en el momento de cargar,
+  // con los mismos media que la precarga de index.html.
+  const [large] = useState(() => window.matchMedia(LARGE_MEDIA).matches)
   const { x0, x1, y0, y1 } = meta.box
   const frame = layout && {
     left: layout.cx + x0 * u,

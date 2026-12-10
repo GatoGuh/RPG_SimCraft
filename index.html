@@ -8,6 +8,13 @@
     <!-- Las fuentes del título y del texto se piden ya, antes de que cargue el JS -->
     <link rel="preload" href="/fonts/new-rocker-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Foto del medallón (lo más grande de la primera vista): se pide ya, a la vez que el JS.
+         La versión grande solo en pantallas muy densas: estos media son los mismos que usa
+         MedallionPoster.jsx (LARGE_MEDIA); si cambian, cambiarlos en los dos sitios. -->
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="/src/assets/medallion-closed-s.webp"
+      media="(max-width: 960px) and (max-resolution: 2.49dppx), (min-width: 961px) and (max-resolution: 1.49dppx)" />
+    <link rel="preload" as="image" type="image/webp" fetchpriority="high" href="/src/assets/medallion-closed-l.webp"
+      media="(max-width: 960px) and (min-resolution: 2.5dppx), (min-width: 961px) and (min-resolution: 1.5dppx)" />
     <title>RPG SimCraft</title>
   </head>
   <body>
