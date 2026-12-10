@@ -1,4 +1,5 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import ForgeSign from './ForgeSign.jsx'
 import './Layout.css'
 
 // De momento las secciones no están hechas: los enlaces no llevan a ninguna parte.
@@ -17,8 +18,8 @@ export default function Layout({ onDonate }) {
   return (
     <div className="layout">
       <header className="site-header">
-        <Link to="/" className="site-header__logo">
-          RPG SimCraft
+        <Link to="/" className="site-header__logo" aria-label="RPG SimCraft, inicio">
+          <ForgeSign className="forge-title--small" />
         </Link>
 
         <nav aria-label="Principal" className="site-header__nav">
@@ -26,6 +27,9 @@ export default function Layout({ onDonate }) {
           <NavLink to="/editor" onClick={stay}>Editor de simuladores</NavLink>
           <NavLink to="/peticion" onClick={stay}>Petición de adición</NavLink>
           <button type="button" className="site-header__donate" onClick={handleDonate}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-3 0-9z" />
+            </svg>
             Donar
           </button>
         </nav>

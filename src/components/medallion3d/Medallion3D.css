@@ -24,54 +24,57 @@
 
 /* --u = píxeles por unidad del medallón: los textos crecen y encogen con él */
 
+/* Texto de cada pieza. La escena pone --reveal (0→1) y --heat (1→0) en cada fotograma según
+   lo abierto que esté el medallón: el texto empieza a salir con el click, al rojo y
+   desenfocado, y se enfría hasta su color mientras las piezas llegan a su sitio. */
 .m3d-label {
+  --reveal: 0;
+  --heat: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(var(--u) * 0.04);
-  width: calc(var(--u) * 1.55);
+  gap: calc(var(--u) * 0.05);
+  width: calc(var(--u) * 1.6);
   text-align: center;
   text-decoration: none;
   user-select: none;
-  opacity: 0;
+  outline: none;
   visibility: hidden;
-  scale: 0.85;
-  transition:
-    opacity 0.25s ease,
-    scale 0.25s ease,
-    visibility 0s linear 0.25s;
+  opacity: var(--reveal);
+  filter: blur(calc((1 - var(--reveal)) * 5px));
 }
 
-.m3d-label.is-open {
-  opacity: 1;
-  visibility: visible;
-  scale: 1;
-  transition:
-    opacity 0.4s ease 0.3s,
-    scale 0.4s ease 0.3s,
-    visibility 0s;
+/* Solo se puede pulsar con el medallón abierto */
+.m3d-label:not(.is-open) {
+  pointer-events: none !important;
 }
 
 .m3d-label__title {
-  font-family: var(--font-title);
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: max(11px, calc(var(--u) * 0.17));
+  font-size: max(12px, calc(var(--u) * 0.17));
   line-height: 1.15;
-  color: var(--text-strong);
-  text-shadow: 0 1px 3px #000, 0 0 2px #000;
+  color: color-mix(in srgb, #ffb36b calc(var(--heat) * 100%), var(--text-strong));
+  text-shadow:
+    0 1px 3px #000,
+    0 0 2px #000,
+    0 0 calc(var(--heat) * 14px) rgba(255, 100, 20, var(--heat));
 }
 
 .m3d-label__sub {
-  font-size: max(10px, calc(var(--u) * 0.13));
-  line-height: 1.35;
-  color: #d2ccc0;
+  font-size: max(11px, calc(var(--u) * 0.13));
+  line-height: 1.3;
+  color: #d6cdbd;
   text-shadow: 0 1px 2px #000;
 }
 
-.m3d-label:hover .m3d-label__title,
+/* Al pasar por la pieza (o enfocarla con el teclado) el nombre se pone al rojo */
+.m3d-label.is-hot .m3d-label__title,
 .m3d-label:focus-visible .m3d-label__title {
-  color: #fff3dc;
-  text-shadow: 0 1px 3px #000, 0 0 10px rgba(224, 122, 52, 0.8);
+  color: #ffd2a0;
+  text-shadow:
+    0 1px 3px #000,
+    0 0 12px rgba(255, 110, 30, 0.9);
 }
 
 /* Botón central: «Iniciar» cerrado, «SC» abierto */
@@ -83,9 +86,10 @@
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
-  font-family: var(--font-title);
+  font-family: var(--font-display);
   font-weight: 700;
-  color: var(--ember);
+  /* Letras claras con contorno oscuro: se leen sobre el bronce brillante del botón */
+  color: #fff1d8;
 }
 
 .m3d-center > span {
@@ -93,19 +97,27 @@
   inset: 0;
   display: grid;
   place-items: center;
+  text-shadow:
+    0 0 1px #0d0602,
+    0 0 3px #0d0602,
+    0 0 3px #0d0602,
+    0 2px 4px rgba(0, 0, 0, 0.95),
+    0 0 16px rgba(255, 110, 30, 0.5);
   transition:
     opacity 0.3s ease,
-    transform 0.3s ease;
-  text-shadow:
-    0 0 6px rgba(255, 106, 26, 0.9),
-    0 0 18px rgba(208, 96, 31, 0.7),
-    0 2px 0 #000;
+    transform 0.3s ease,
+    color 0.2s ease,
+    text-shadow 0.2s ease;
 }
 
+/* Sombreado oscuro y difuso detrás de la palabra: el bronce del botón brilla mucho y sin él
+   las letras se pierden */
 .m3d-center__start {
-  font-size: max(13px, calc(var(--u) * 0.24));
-  letter-spacing: 0.04em;
-  animation: m3d-pulse 2.4s ease-in-out infinite;
+  font-size: max(16px, calc(var(--u) * 0.27));
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  background: radial-gradient(closest-side, rgba(18, 8, 2, 0.72), rgba(18, 8, 2, 0.45) 55%, transparent);
+  border-radius: 50%;
 }
 
 .m3d-center__logo {
@@ -125,18 +137,16 @@
   transform: none;
 }
 
-.m3d-center:hover .m3d-center__start {
-  color: #ffb36b;
+/* Al rojo al pasar o enfocar */
+.m3d-center:hover > span,
+.m3d-center:focus-visible > span {
+  color: #ffd9a8;
+  text-shadow:
+    0 0 2px #1a0d04,
+    0 0 2px #1a0d04,
+    0 2px 3px rgba(0, 0, 0, 0.9),
+    0 0 18px rgba(255, 120, 30, 0.95);
 }
-
-@keyframes m3d-pulse {
-  50% {
-    opacity: 0.72;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .m3d-center__start {
-    animation: none;
-  }
+.m3d-center:focus-visible {
+  outline-offset: 4px;
 }

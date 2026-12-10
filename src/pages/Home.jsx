@@ -1,6 +1,7 @@
 import { Suspense, lazy, useLayoutEffect, useRef, useState } from 'react'
 import DonationPanel from '../components/DonationPanel.jsx'
 import ErrorBoundary from '../components/ErrorBoundary.jsx'
+import ForgeSign from '../components/ForgeSign.jsx'
 import Medallion from '../components/Medallion.jsx'
 import { FORGE, LAVA_TO_MEDALLION } from '../forgeBackground.js'
 import './Home.css'
@@ -34,8 +35,16 @@ function useForgeUnderMedallion(stageRef, unit) {
       const cy = r.top + r.height / 2
       const vw = window.innerWidth
       const vh = window.innerHeight
-      // Escala: la lava mide LAVA_TO_MEDALLION veces el medallón, pero siempre cubre la ventana.
-      const k = Math.max((R_MEDALLION * unit * LAVA_TO_MEDALLION) / FORGE.R_LAVA, vw / FORGE.W, vh / FORGE.H)
+      // Escala: la lava mide LAVA_TO_MEDALLION veces el medallón. Si con eso la imagen no llegara
+      // a algún borde de la ventana estando centrada en el medallón, se agranda lo justo; así el
+      // crisol nunca se separa del medallón (antes se recolocaba la imagen y en móvil se movía).
+      const k = Math.max(
+        (R_MEDALLION * unit * LAVA_TO_MEDALLION) / FORGE.R_LAVA,
+        cx / FORGE.CX,
+        (vw - cx) / (FORGE.W - FORGE.CX),
+        cy / FORGE.CY,
+        (vh - cy) / (FORGE.H - FORGE.CY),
+      )
       const w = FORGE.W * k
       const h = FORGE.H * k
       const x = Math.min(0, Math.max(vw - w, cx - FORGE.CX * k))
@@ -90,17 +99,20 @@ export default function Home({ donationOpen, setDonationOpen, donateRequest }) {
         focusRequest={donateRequest}
       />
 
-      <h1 className="home__title bronze-text">RPG SimCraft</h1>
+      <header className="home__head">
+        <h1 className="home__title">
+          <ForgeSign />
+        </h1>
+        <p className="home__tagline">
+          Simula la fabricación de objetos sin gastar recursos y comparte la receta paso a paso.
+        </p>
+      </header>
 
       {/* Hueco que ocupa el alto sobrante: el medallón 3D se coloca encima.
           Sin WebGL, o si el 3D falla, se muestra el medallón 2D del mockup. */}
       <div ref={stageRef} className="home__stage">
         {!use3D && <Medallion />}
       </div>
-
-      <p className="home__tagline">
-        Simula la fabricación de objetos sin gastar recursos y comparte la receta paso a paso.
-      </p>
     </main>
   )
 }

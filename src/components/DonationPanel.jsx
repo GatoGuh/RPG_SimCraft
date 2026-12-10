@@ -30,60 +30,74 @@ export default function DonationPanel({ open, onToggle, focusRequest }) {
         aria-expanded={open}
         aria-controls="donation-panel"
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e07a34" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-3 0-9z" />
-        </svg>
-        <span id="donation-title" className="donation__title">Mantén la forja encendida</span>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a8894f" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d={open ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'} />
-        </svg>
+        {/* Brasa en su hueco de hierro */}
+        <span className="donation__ember" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="#ffb060" stroke="#ff6a1a" strokeWidth="1.5" strokeLinejoin="round">
+            <path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5 1-1 1-3 0-9z" />
+          </svg>
+        </span>
+        <span className="donation__heading">
+          <span id="donation-title" className="donation__title">Mantén la forja encendida</span>
+          <span className="donation__hint">Apoya el proyecto con una donación</span>
+        </span>
+        <span className="donation__chevron" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </span>
       </button>
 
-      {open && (
-        <form id="donation-panel" className="donation__panel" onSubmit={(e) => e.preventDefault()}>
-          <p className="donation__text">
-            RPG SimCraft es gratuito. Las donaciones ayudan a pagar el servidor y a añadir nuevos juegos.
-          </p>
+      {/* Siempre en el DOM para poder animar el despliegue; cerrado es inerte (ni foco ni lector) */}
+      <div className={`donation__drawer${open ? ' is-open' : ''}`} inert={!open}>
+        <div className="donation__drawer-inner">
+          <form id="donation-panel" className="donation__panel" onSubmit={(e) => e.preventDefault()}>
+            <p className="donation__text">
+              RPG SimCraft es gratuito. Las donaciones ayudan a pagar el servidor y a añadir nuevos juegos.
+            </p>
 
-          <div role="radiogroup" aria-label="Cantidad" className="donation__amounts">
-            {AMOUNTS.map((value) => {
-              const checked = custom === '' && amount === value
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  className={`donation__amount${checked ? ' is-checked' : ''}`}
-                  onClick={() => {
-                    setAmount(value)
-                    setCustom('')
-                  }}
-                >
-                  {value} €
-                </button>
-              )
-            })}
-          </div>
+            <div role="radiogroup" aria-label="Cantidad" className="donation__amounts">
+              {AMOUNTS.map((value) => {
+                const checked = custom === '' && amount === value
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={checked}
+                    className={`donation__amount${checked ? ' is-checked' : ''}`}
+                    onClick={() => {
+                      setAmount(value)
+                      setCustom('')
+                    }}
+                  >
+                    <span className="donation__coin">
+                      <span className="donation__coin-value">{value}</span>
+                      <span className="donation__coin-unit">€</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
 
-          <label className="donation__custom">
-            Otra cantidad
-            <input
-              type="number"
-              min="1"
-              inputMode="decimal"
-              placeholder="€"
-              value={custom}
-              onChange={(e) => setCustom(e.target.value)}
-            />
-          </label>
+            <label className="donation__custom">
+              Otra cantidad
+              <input
+                type="number"
+                min="1"
+                inputMode="decimal"
+                placeholder="€"
+                value={custom}
+                onChange={(e) => setCustom(e.target.value)}
+              />
+            </label>
 
-          <button type="submit" className="btn btn--bronze donation__submit">
-            Donar {total} €
-          </button>
-          <span className="donation__note">Pago seguro con [plataforma de pago] · no requiere cuenta</span>
-        </form>
-      )}
+            <button type="submit" className="btn btn--bronze donation__submit">
+              Donar {total} €
+            </button>
+            <span className="donation__note">Pago seguro con [plataforma de pago] · no requiere cuenta</span>
+          </form>
+        </div>
+      </div>
     </aside>
   )
 }

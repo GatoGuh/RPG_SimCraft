@@ -131,7 +131,7 @@ export default function Medallion3D({ stageRef, onNavigate, onUnit }) {
             key={s.to}
             to={s.to}
             ref={(el) => (overlay.current[s.to] = el)}
-            className={`m3d-label${open ? ' is-open' : ''}`}
+            className={`m3d-label${open ? ' is-open' : ''}${hovered === s.to ? ' is-hot' : ''}`}
             tabIndex={open ? 0 : -1}
             aria-hidden={!open}
             onClick={(e) => e.preventDefault()}
@@ -258,6 +258,14 @@ function createMaterials() {
 
 // Coloca un elemento HTML sobre la posición en pantalla de un objeto 3D.
 const tmp = new THREE.Vector3()
+function revealLabel(el, p) {
+  if (!el) return
+  const reveal = THREE.MathUtils.smoothstep(p, 0.08, 0.5)
+  el.style.setProperty('--reveal', reveal.toFixed(3))
+  el.style.setProperty('--heat', (1 - THREE.MathUtils.smoothstep(p, 0.35, 0.95)).toFixed(3))
+  el.style.visibility = reveal > 0.005 ? 'visible' : 'hidden'
+}
+
 function placeOverlay(el, object, camera, size) {
   if (!el || !object) return
   tmp.setFromMatrixPosition(object.matrixWorld).project(camera)
@@ -417,7 +425,11 @@ function Segment({ section, mats, progress, flicker, open, setOpen, hovered, set
     wall.current.visible = heat > 0.001
     wall.current.material.color.setScalar(heat * flicker.current)
     ref.current.updateMatrixWorld()
-    placeOverlay(overlay.current[section.to], anchor.current, state.camera, state.size)
+    const label = overlay.current[section.to]
+    placeOverlay(label, anchor.current, state.camera, state.size)
+    // El texto aparece a la vez que se abre (no al terminar): sale al rojo y desenfocado, y se
+    // enfría hasta su color a medida que las piezas llegan a su sitio. Al cerrar, al revés.
+    revealLabel(label, p)
   })
 
   const pointer = {
@@ -463,6 +475,7 @@ function Segment({ section, mats, progress, flicker, open, setOpen, hovered, set
 
       <mesh ref={wall} geometry={walls} material={mats.crackWall} />
 
+      {/* Punto donde va el texto de la pieza */}
       {/* Punto donde va el texto de la pieza */}
       <group ref={anchor} position={[dir.x * LABEL_RADIUS, dir.y * LABEL_RADIUS, FRONT + 0.05]} />
 

@@ -1,0 +1,56 @@
+/* Título: hierro negro a contraluz. Letras oscuras con un filo de bronce y el brillo naranja
+   de la forja saliendo por detrás. Crece con la pantalla sin comerse el alto del medallón. */
+.forge-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 6px;
+  font-family: 'New Rocker', var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  color: #1c1714;
+  -webkit-text-stroke: 1px #6b4a2a;
+  text-shadow:
+    0 0 6px rgba(255, 110, 30, 0.9),
+    0 0 18px rgba(255, 90, 20, 0.7),
+    0 0 34px rgba(255, 70, 10, 0.4);
+}
+
+/* «RPG» del mismo hierro a contraluz que «SimCraft»; más grande y con el halo más ceñido
+   para que se lea a su tamaño */
+.forge-title__rpg {
+  margin: 8px -0.4em 0 0;
+  font-size: clamp(20px, 3.4vh, 28px);
+  letter-spacing: 0.4em;
+  -webkit-text-stroke: 1px #8a6234;
+  text-shadow:
+    0 0 3px rgba(255, 120, 40, 1),
+    0 0 9px rgba(255, 100, 25, 0.85),
+    0 0 20px rgba(255, 80, 15, 0.45);
+}
+
+.forge-title__name {
+  font-size: clamp(44px, min(13vw, 9.5vh), 80px);
+}
+
+/* Versión pequeña para la cabecera: mismas letras y contraluz, a tamaño fijo */
+.forge-title--small {
+  margin-top: 0;
+  -webkit-text-stroke-width: 0.6px;
+  text-shadow:
+    0 0 3px rgba(255, 110, 30, 0.9),
+    0 0 9px rgba(255, 90, 20, 0.6),
+    0 0 16px rgba(255, 70, 10, 0.3);
+}
+.forge-title--small .forge-title__rpg {
+  margin: 0 -0.35em 1px 0;
+  font-size: 14px;
+  letter-spacing: 0.35em;
+  -webkit-text-stroke-width: 0.5px;
+  text-shadow:
+    0 0 2px rgba(255, 120, 40, 1),
+    0 0 6px rgba(255, 100, 25, 0.8);
+}
+.forge-title--small .forge-title__name {
+  font-size: 30px;
+}
