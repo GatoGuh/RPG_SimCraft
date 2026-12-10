@@ -54,6 +54,20 @@ test('la home lleva JSON-LD WebApplication con nombre, descripción, url y ofert
   for (const k of SITE.keywords) assert.ok(mainText(html).includes(k), `«${k}» no está en la home`)
 })
 
+test('cada página declara idioma, URL canónica y Open Graph (menos la de no encontrada)', () => {
+  for (const [file, url] of [['index.html', ''], ...PLACEHOLDER_PAGES.map((p) => [`${p.path}/index.html`, p.path])]) {
+    const html = dist(file)
+    const href = `${SITE.url}${url}`
+    assert.match(html, /<html lang="es">/, file)
+    assert.equal(html.match(/<link rel="canonical" href="([^"]+)" \/>/)?.[1], href, file)
+    assert.equal(html.match(/<meta property="og:url" content="([^"]+)" \/>/)?.[1], href, file)
+    for (const prop of ['og:type', 'og:site_name', 'og:locale', 'og:title', 'og:description']) {
+      assert.match(html, new RegExp(`<meta property="${prop}" content="[^"]+" />`), `${file}: ${prop}`)
+    }
+  }
+  assert.doesNotMatch(dist('404.html'), /rel="canonical"/)
+})
+
 test('la home enlaza su versión Markdown, que existe y empieza por el nombre', () => {
   assert.match(dist('index.html'), /<link rel="alternate" type="text\/markdown" href="\/index.md" \/>/)
   const md = dist('index.md')

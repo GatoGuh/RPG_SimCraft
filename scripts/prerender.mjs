@@ -48,7 +48,20 @@ const jsonLd = {
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
 }
 
-// 1 y 2. Cada página: su HTML dentro de #root, su título y, en la home, lo propio de la home.
+// 1 y 2. Cada página: su HTML dentro de #root, su título y su identidad (URL canónica y Open
+// Graph, salvo en la de no encontrada) y, en la home, lo propio de la home.
+const identity = (url, title) => {
+  const href = new URL(url, SITE.url).href
+  return [
+    `<link rel="canonical" href="${href}" />`,
+    '<meta property="og:type" content="website" />',
+    `<meta property="og:site_name" content="${SITE.name}" />`,
+    '<meta property="og:locale" content="es_ES" />',
+    `<meta property="og:url" content="${href}" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${SITE.description}" />`,
+  ]
+}
 const pageHtml = (url, title, extraHead = []) => {
   let html = replaceOnce(template, '<div id="root"></div>', `<div id="root">${render(url).html}</div>`, 'el <div id="root">')
   html = replaceOnce(html, `<title>${SITE.name}</title>`, `<title>${title}</title>`, 'el <title>')
@@ -66,8 +79,12 @@ write('dist/index.html', pageHtml('/', SITE.title, [
     `<link rel="preload" as="image" type="image/webp" fetchpriority="high" href="${href}" media="${media}" />`),
   '<link rel="alternate" type="text/markdown" href="/index.md" />',
   `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`,
+  ...identity('/', SITE.title),
 ]))
-for (const { path: route, title } of PLACEHOLDER_PAGES) write(`dist/${route}/index.html`, pageHtml(`/${route}`, `${title} · ${SITE.name}`))
+for (const { path: route, title } of PLACEHOLDER_PAGES) {
+  const full = `${title} · ${SITE.name}`
+  write(`dist/${route}/index.html`, pageHtml(`/${route}`, full, identity(`/${route}`, full)))
+}
 write('dist/404.html', pageHtml('/404', `${NOT_FOUND_TITLE} · ${SITE.name}`))
 rmSync(path('dist-ssr'), { recursive: true, force: true })
 
